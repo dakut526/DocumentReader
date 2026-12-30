@@ -1,0 +1,70 @@
+/* A resizable grid track keeps the reader's viewport separate from the tools. */
+body:not(.focused) main{grid-template-columns:clamp(248px,20vw,336px) minmax(0,1fr) var(--dock-width,31vw)}
+body.panelFloating:not(.focused) main{grid-template-columns:clamp(248px,20vw,336px) minmax(0,1fr)}
+body:not(.focused) #right{background:white;padding:0 clamp(12px,1.3vw,20px) 12px;gap:12px;scrollbar-width:thin;overscroll-behavior:contain;container-type:inline-size}
+#right .sideTabs{gap:11px;align-items:center;min-height:49px;touch-action:none;cursor:grab;user-select:none;z-index:4}
+#right .sideTabs>button{align-self:stretch;gap:4px}
+#panelControls{display:flex;gap:1px;margin-left:auto}
+#panelControls button{padding:5px;min-width:25px;height:30px;color:var(--green)}
+#panelControls svg{height:16px;width:16px}
+#panelDrag{display:flex;justify-content:center;align-items:center;width:25px;height:36px;flex:none;touch-action:none;border-radius:6px}
+#panelDrag:before{content:"";width:12px;height:18px;display:block;background:radial-gradient(circle,#809b92 1.5px,transparent 1.7px) 0 0/6px 6px}
+#panelDrag:hover,#panelDrag:active{background:var(--pale)}
+body.panelMoving,body.panelMoving *{user-select:none!important}
+.panelMoving .sideTabs{cursor:grabbing!important}
+#panelEdge,#panelCorner{position:fixed;z-index:5;touch-action:none;user-select:none;outline-offset:-1px}
+#panelEdge{top:66px;bottom:0;right:calc(var(--dock-width) - 6px);width:12px;cursor:ew-resize;display:grid;place-items:center}
+#panelEdge:after{content:"";border-radius:10px;width:4px;height:50px;background:#9ab4ac;box-shadow:0 0 0 2px #ffffffc4}
+#panelEdge:hover:after,#panelEdge:focus-visible:after,#panelEdge:active:after{background:var(--green)}
+#panelCorner,.panelFloating #panelEdge,.focused #panelEdge,.focused #panelCorner{display:none}
+.panelFloating:not(.focused) #right{position:fixed;left:var(--float-x);top:var(--float-y);width:var(--float-width);height:var(--float-height);
+  z-index:12;box-shadow:0 16px 50px #102f2936,0 2px 7px #102f2914;border:1px solid #cadcd4;border-radius:14px;padding-bottom:20px}
+.panelFloating:not(.focused) #panelCorner{display:block;z-index:13;left:calc(var(--float-x) + var(--float-width) - 25px);top:calc(var(--float-y) + var(--float-height) - 25px);width:23px;height:23px;
+  background:linear-gradient(135deg,transparent 0 49%,#789e92 49% 54%,transparent 54% 62%,#789e92 62% 67%,transparent 67%);
+  cursor:nwse-resize;border-radius:0 0 11px 0}
+#right #translationPane{gap:9px;flex:1 0 auto}
+#translationPane>.row{min-height:27px;gap:6px}
+#translationPane>.row button:not(.primary){padding:5px}
+#translationPane select{padding-block:6px}
+#translationPane .tabs button{padding:8px 3px;font-size:13px}
+#translationPane .translationMode label{padding:7px 3px}
+#translationPane #source{height:clamp(82px,13vh,160px);min-height:62px;font-size:var(--source-font,16px);line-height:1.6}
+#translationPane #result{font-size:var(--translation-font,18px);line-height:1.8;min-height:175px;flex:1 0 175px;overflow:auto;resize:none;scrollbar-width:thin;padding-right:5px}
+#translationPane #result.failure{font-size:15px;flex-basis:84px;min-height:84px}
+#translationStatus{background:#edf6f1;color:#186350;font-size:12px;line-height:1.65;padding:6px 10px;border-radius:7px;overflow-wrap:anywhere}
+#translationStatus.failure{background:#fff2eb;color:#923c2b}
+#translationPane footer{padding-top:0;font-size:11px;line-height:1.55}
+#translationFonts{display:flex;align-items:center;gap:1px;padding:2px;background:#f0f5f2;border-radius:8px}
+#translationFonts #fontMinus,#translationFonts #fontPlus{padding:4px 7px;font:600 14px "Segoe UI",sans-serif}
+#translationFonts #fontValue{font:12px "Segoe UI",sans-serif;color:var(--sub);padding:4px 3px;min-width:40px}
+#translationFonts button:hover:not(:disabled){background:white;box-shadow:0 1px 3px #1232}
+#translationPane #website{white-space:normal}
+@container (max-width:325px){
+  #right .sideTabs{gap:6px}
+  #right .sideTabs>button{font-size:13px}
+  #panelDrag{width:17px}
+  #panelControls button{padding:4px}
+  #translationPane .tabs button{font-size:12px;padding:8px 2px}
+  #translationPane .translationMode{gap:5px;font-size:12px}
+}
+@media(max-width:1160px){
+  body:not(.focused) main{grid-template-columns:229px minmax(0,1fr) var(--dock-width,310px)}
+  body.panelFloating:not(.focused) main{grid-template-columns:229px minmax(0,1fr)}
+}
+@media(max-width:975px){
+  body:not(.focused) main{grid-template-columns:minmax(0,1fr) var(--dock-width,310px)}
+  body.panelFloating:not(.focused) main{grid-template-columns:minmax(0,1fr)}
+  body.drawerOpen:not(.focused) #shelf{z-index:15}
+}
+@media(max-width:650px){
+  body:not(.focused) main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--dock-height,44%)}
+  body.panelFloating:not(.focused) main{grid-template-rows:minmax(0,1fr)}
+  #panelEdge{top:auto;left:0;right:0;width:auto;bottom:calc(var(--dock-height) - 6px);height:12px;cursor:ns-resize}
+  #panelEdge:after{height:4px;width:50px}
+}
+@media(max-height:740px){
+  #right #translationPane{gap:6px}
+  #right .sideTabs{min-height:41px}
+  #translationPane #source{height:76px}
+  #translationPane #result{min-height:145px;flex-basis:145px}
+}

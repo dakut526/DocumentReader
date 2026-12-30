@@ -1,0 +1,43 @@
+#readingMode {
+  gap: 5px;
+  padding-inline: 8px;
+  background: var(--pale);
+  color: var(--green);
+  font-weight: 600;
+}
+#readingMode:hover { background: #d7ede5; }
+#readingMode svg { width: 16px; height: 16px; }
+#readingMode kbd {
+  padding: 0 3px;
+  border: 1px solid #b5d8ca;
+  border-radius: 4px;
+  font: 11px/15px sans-serif;
+}
+#readingMode[data-mode="pan"] { color: white; background: var(--green); }
+#view.handMode #pages, #view.handMode #pages * {
+  cursor: grab;
+  user-select: none;
+}
+#view.handMode.panning, #view.handMode.panning #pages, #view.handMode.panning #pages * {
+  cursor: grabbing;
+}
+.selectionHint {
+  pointer-events: none;
+  user-select: none;
+  position: absolute;
+  z-index: 7;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 16px;
+  border-radius: 10px;
+  width: max-content;
+  max-width: 92%;
+  color: #fff;
+  background: #123f38f2;
+  font-size: 13px;
+  line-height: 1.6;
+}
+@media(max-width: 1200px) {
+  #readingMode kbd { display: none; }
+}

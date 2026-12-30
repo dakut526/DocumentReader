@@ -1,0 +1,52 @@
+/* Reading tools and page overlays. */
+#right{padding-top:0}
+.sideTabs{display:flex;gap:15px;align-items:stretch;min-height:53px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3;background:white}
+.sideTabs button{padding:4px 1px 0;color:var(--sub);border-radius:0;font-size:15px;line-height:1;border-bottom:2px solid transparent}
+.sideTabs button[aria-pressed=true]{color:var(--green);font-weight:bold;border-bottom-color:var(--green)}
+#noteCount{font:12px/20px "Segoe UI",sans-serif;padding:0 6px;min-width:20px;border-radius:11px;background:var(--pale);color:var(--green)}
+#translationPane,#notesPane{display:flex;flex-direction:column;gap:14px;flex:auto}
+#translationPane>*{flex-shrink:0}
+#retryTranslation{color:var(--green);background:var(--pale)}
+#result.failure{color:#923c2b;font:14px/1.8 "Microsoft YaHei",sans-serif;min-height:0}
+[data-color=yellow]{--ink:#ffda50}
+[data-color=green]{--ink:#62dc9d}
+[data-color=blue]{--ink:#70bdfb}
+[data-color=pink]{--ink:#ff91ac}
+[data-color=purple]{--ink:#bda0fc}
+.sheet{isolation:isolate}
+.markLayer{position:absolute;inset:0;pointer-events:none;user-select:none;mix-blend-mode:multiply;z-index:1}
+.markRect{position:absolute;pointer-events:none;background:var(--ink);opacity:.58;border-radius:2px}
+.markRect.commented{border:solid color-mix(in srgb,var(--ink),black 26%);border-width:0 0 2px}
+.sheet[data-rotation="90"] .markRect.commented{border-width:0 0 0 2px}
+.sheet[data-rotation="180"] .markRect.commented{border-width:2px 0 0}
+.sheet[data-rotation="270"] .markRect.commented{border-width:0 2px 0 0}
+.markRect.located{outline:2px solid color-mix(in srgb,var(--ink),black 18%);opacity:.82}
+#markTools{position:fixed;z-index:25;display:flex;gap:5px;align-items:center;background:white;border:1px solid var(--line);box-shadow:0 4px 22px #1233,0 1px 3px #1231;border-radius:13px;padding:6px 8px;user-select:none;max-width:calc(100vw - 12px);flex-wrap:wrap}
+#markTools>button{font-size:13px;gap:4px;padding:7px;color:var(--green)}
+#markTools svg,.noteCard svg{width:16px;height:16px}
+#quickColors{border-right:1px solid var(--line);padding-right:5px}
+.palette,#noteFilter{display:flex;align-items:center;gap:2px}
+button.swatch{width:28px;height:28px;padding:0;border-radius:50%;position:relative}
+button.swatch::before{content:"";width:19px;height:19px;background:var(--ink);border-radius:50%;box-shadow:0 0 0 1px #09271816 inset}
+.swatch[aria-pressed=true]::before,.swatch:hover::before{outline:1.5px solid var(--green);outline-offset:2px}
+.swatch[aria-pressed=true]::after{content:"";position:absolute;width:8px;height:4px;border:solid #163936;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+#noteFilter{justify-content:space-between}
+#noteFilter .allNotes{font-size:12px;padding:6px 10px}
+#noteFilter .allNotes[aria-pressed=true]{color:var(--green);background:var(--pale)}
+#noteDialog{width:min(470px,95vw)}
+#noteDialog label{font-size:13px;display:block;margin:16px 0 8px;font-weight:bold}
+#noteDialog textarea{width:100%;min-height:140px;max-height:32vh;font-size:15px;display:block}
+#noteDialog #deleteMark{margin-right:auto;color:var(--red);border:0;padding-left:0}
+#noteError{font-size:13px;color:var(--red);margin-top:8px}
+#noteQuote,.noteCard blockquote{margin:14px 0;padding:8px 12px;border-left:3px solid var(--ink);background:color-mix(in srgb,var(--ink) 14%,white);font:15px/1.65 Georgia,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere;border-radius:0 6px 6px 0}
+#noteQuote{max-height:21vh;overflow:auto}
+#noteList .noteCard{border-top:1px solid var(--line);padding:11px 0 15px}
+.noteCard .row button{padding:5px 6px;font-size:12px}
+.noteCard blockquote{margin:6px 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.noteCard blockquote:hover{text-decoration:underline;text-decoration-color:var(--ink);text-underline-offset:3px}
+.noteCard p{white-space:pre-wrap;overflow-wrap:anywhere;color:#243d38;font-size:14px;line-height:1.7;margin:10px 0 0}
+.noteCard.chosen{border-top-color:var(--green)}
+#noteList .hint{background:#f5f8f6;padding:17px 16px;margin:0;border-radius:10px;font-size:13px}
+@media(max-width:1160px){.sideTabs{gap:12px}.sideTabs button{font-size:14px}#translationPane,#notesPane{gap:11px}}
+@media(max-height:720px){#translationPane{gap:7px}#source{min-height:78px;height:14vh}#result{min-height:70px}#noteDialog{padding:18px}#noteDialog textarea{min-height:90px}}
+

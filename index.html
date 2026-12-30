@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="token" content="__TOKEN__"><title>__TITLE__</title>
+<link rel="icon" href="leaf.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="annotations.css">
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="reading.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+ <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+ <symbol id="i-new" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 13h6m-3-3v6"/></symbol>
+ <symbol id="i-all" viewBox="0 0 24 24"><path d="M4 4v16m5-16v16m5-16 6 16"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8m-8 4h5"/></symbol>
+ <symbol id="i-dots" viewBox="0 0 24 24"><path d="M5 12h.1m6.9 0h.1m6.9 0h.1" stroke-width="3.5"/></symbol>
+ <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16 12-12a3 3 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></symbol>
+ <symbol id="i-remove" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15m-9 4v7m4-7v7"/></symbol>
+ <symbol id="i-move" viewBox="0 0 24 24"><path d="M13 3H5v18h8M10 12h11l-4-4m4 4-4 4"/></symbol>
+ <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+ <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></symbol>
+ <symbol id="i-open" viewBox="0 0 24 24"><path d="M11 5H4v15h15v-7M12 12l9-9m-7 0h7v7"/></symbol>
+ <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 10a9 9 0 0 0-15-5L3 8m0-6v6h6M3 14a9 9 0 0 0 15 5l3-3m0 6v-6h-6"/></symbol>
+ <symbol id="i-turn" viewBox="0 0 24 24"><path d="M20.5 4v6h-6M20 10a8.5 8.5 0 1 0-2 8"/></symbol>
+</svg>
+<header>
+ <strong><img src="leaf.svg" alt="">Leaf</strong>
+ <button id="drawer" title="显示或隐藏文库" aria-label="显示或隐藏文库"><svg><use href="#i-all"/></svg></button>
+ <button class="primary" id="add" disabled>＋ 导入 PDF</button>
+ <input hidden type="file" id="pick" accept=".pdf,application/pdf" multiple>
+ <div id="title">文献阅读器</div>
+ <div id="serviceStatus" role="status" aria-live="polite" data-state="reconnecting" title="正在连接本地阅读器服务"><i aria-hidden="true"></i><span>连接中</span></div>
+ <button id="settings" aria-label="翻译和 API 设置" title="翻译和 API 设置"><svg><use href="#i-settings"/></svg><span>翻译与 API</span></button>
+</header>
+<div id="connectionStatus" hidden role="status" aria-live="polite"></div>
+<main>
+ <aside id="shelf">
+  <div class="row"><h2>我的文库</h2><button id="refresh" title="刷新本地文库" aria-label="刷新本地文库"><svg><use href="#i-refresh"/></svg></button></div>
+  <div class="search"><svg><use href="#i-search"/></svg><input id="search" type="search" aria-label="搜索文献" placeholder="搜索文献名称"></div>
+  <div class="row group"><b>分类</b><button id="create" disabled><svg><use href="#i-new"/></svg>新建文件夹</button></div>
+  <div id="folders" aria-label="文库分类"></div>
+  <div class="row group papers"><b id="category">全部文献</b><small id="count"></small></div>
+  <div id="library"></div>
+  <div id="local"><button id="show"><svg><use href="#i-folder"/></svg>打开本地文件夹<svg><use href="#i-open"/></svg></button></div>
+ </aside>
+ <section>
+  <nav hidden>
+   <button id="prev" title="上一页（←）" aria-label="上一页">‹</button><input id="page" type="number" value="1" min="1" aria-label="页码"><span id="total"></span><button id="next" title="下一页（→）" aria-label="下一页">›</button><i></i>
+   <button id="minus" title="缩小">−</button><span id="zoom"></span><button id="plus" title="放大">＋</button><button id="fit">适合宽度</button>
+   <button id="rotate" aria-label="旋转页面" popovertarget="rotationMenu"><svg><use href="#i-rotate"/></svg><span id="rotationLabel">旋转</span></button><i></i>
+   <button id="readingMode"></button><button id="focus">专注阅读</button>
+  </nav>
+  <div id="view"><div id="pages"></div></div>
+  <div id="empty" hidden><svg><use href="#i-file"/></svg><h2>选择一篇文献开始阅读</h2><p>拖入 PDF，或导入到左侧选中的文件夹</p><button class="primary" id="firstImport">导入 PDF</button></div>
+  <div id="notice" role="status" hidden></div>
+ </section>
+ <aside id="right">
+  <div class="sideTabs" role="group" aria-label="阅读工具">
+   <button id="translateTab" aria-pressed="true">划词翻译</button>
+   <button id="notesTab" aria-pressed="false">高亮与批注 <span id="noteCount">0</span></button>
+  </div>
+  <div id="translationPane">
+  <div class="tabs" role="group" aria-label="翻译引擎"><button id="google">Google</button><button id="deepseek">DeepSeek</button><button id="gpt">ChatGPT</button></div>
+  <button id="engineStatus" hidden></button>
+  <div class="row"><label for="direction">翻译方向</label><select id="direction"><option value="auto">自动识别 · 中 ⇄ 英</option><option value="zh-CN">翻译为中文</option><option value="en">翻译为英文</option></select></div>
+  <div class="translationMode" role="radiogroup" aria-label="划词翻译方式">
+   <label title="选区稳定后自动发送所选文字进行翻译"><input type="radio" name="translationMode" id="automatic" value="automatic">选中即翻译</label>
+   <label title="先预览选文，点击翻译或按 Ctrl + Enter 后再发送"><input type="radio" name="translationMode" id="manual" value="manual" checked>点击后翻译</label>
+  </div>
+  <div class="row"><b>原文</b><button id="clear">清空</button></div>
+  <div id="continuousPreview" hidden role="status"></div>
+  <textarea id="source" maxlength="5000" placeholder="选中 PDF 文字，按住 Shift 可跨行、跨页连续选取。"></textarea>
+  <div class="row"><small id="length"></small><button class="primary" id="go">翻译</button></div>
+  <hr><div class="row"><b id="target">译文</b><button id="copy">复制译文</button></div>
+  <div id="translationStatus" role="status" hidden></div>
+  <div id="result" role="status"></div>
+  <button id="retryTranslation" hidden>重新翻译</button><button id="website">在 Google 翻译中打开 ↗</button>
+  <footer>M 切换拖动与划词。按住 Shift 追加选文，松开后合并。<br>翻译时仅发送选文给所选服务。</footer>
+  </div>
+  <div id="notesPane" hidden>
+   <input type="search" id="searchNotes" placeholder="搜索选文或批注" aria-label="搜索选文或批注">
+   <div id="noteFilter" aria-label="按高亮颜色筛选"></div>
+   <div id="noteList"></div>
+   <footer>批注保存在本地，不写入 PDF。此面板下选中文字不会自动发送翻译。</footer>
+  </div>
+ </aside>
+</main>
+<div id="rotationMenu" popover="auto" role="group" aria-label="页面旋转">
+ <div class="row"><b>页面旋转</b><span id="rotationInfo"></span></div>
+ <select id="rotationScope" aria-label="旋转范围"><option value="page">仅当前页</option><option value="all">整篇文献</option></select>
+ <div class="turnActions">
+  <button id="rotateLeft"><svg><use href="#i-turn"/></svg>左转 90°</button>
+  <button id="rotateRight"><svg><use href="#i-turn"/></svg>右转 90°</button>
+  <button id="rotateHalf"><svg><use href="#i-rotate"/></svg>翻转 180°</button>
+  <button id="rotateReset">恢复原方向</button>
+ </div>
+ <small>仅更改阅读方向，保留原 PDF。</small>
+</div>
+<div id="markTools" role="toolbar" aria-label="选文操作" hidden>
+ <div id="quickColors" class="palette"></div>
+ <button id="addNote"><svg><use href="#i-edit"/></svg>批注</button>
+ <button id="translateSelection">翻译</button>
+</div>
+<dialog id="noteDialog" aria-labelledby="noteHeading">
+ <form id="noteForm">
+  <div class="row"><h2 id="noteHeading">添加批注</h2><small id="notePage"></small></div>
+  <blockquote id="noteQuote"></blockquote>
+  <div class="row"><b>高亮颜色</b><div id="editColors" class="palette"></div></div>
+  <label for="noteText">批注</label>
+  <textarea id="noteText" maxlength="5000" placeholder="写下你的理解或问题，留空只保留高亮。"></textarea>
+  <div id="noteError" role="alert"></div>
+  <div class="actions"><button id="deleteMark" type="button">删除标注</button><button type="button" id="cancelMark">取消</button><button class="primary" id="saveMark" type="submit">保存</button></div>
+ </form>
+</dialog>
+<div id="menu" popover="auto"></div>
+<dialog id="operation" aria-labelledby="opTitle">
+ <form id="opForm">
+  <h2 id="opTitle"></h2>
+  <p id="opDescription"></p>
+  <label id="nameField"><b id="nameLabel">名称</b><input id="opName" autocomplete="off" maxlength="255"></label>
+  <label id="destinationField"><b id="destinationLabel">目标文件夹</b><select id="destination"></select></label>
+  <div id="warning" hidden></div>
+  <div id="opError" role="alert"></div>
+  <div class="actions"><button id="opCancel" type="button">取消</button><button id="opOK" type="submit" class="primary">确定</button></div>
+ </form>
+</dialog>
+<dialog id="dialog" aria-labelledby="apiHeading">
+ <h2 id="apiHeading">翻译与 API 设置</h2>
+ <p>每个服务的密钥单独保存为本地明文文件。留空保留已有密钥，确认删除后立即移除对应文件。API 可能按用量收费。</p>
+ <div class="keyFolder">
+  <div class="row"><b><svg aria-hidden="true"><use href="#i-folder"/></svg>密钥保存目录</b><button id="changeKeyDir" aria-controls="keyDirEditor" aria-expanded="false">更改目录</button></div>
+  <small id="keyLocation"></small>
+  <div id="keyDirEditor" hidden>
+   <div class="row">
+    <input id="keyDirectory" type="text" autocomplete="off" spellcheck="false" aria-label="新的密钥保存目录" placeholder="输入本机文件夹完整路径">
+    <button id="browseKeyDir">浏览…</button>
+   </div>
+   <small>应用后立即迁移已保存的密钥，其他文件不受影响。</small>
+   <div class="dirButtons"><button id="defaultKeyDir">恢复默认</button><button id="cancelKeyDir">取消</button><button class="primary" id="applyKeyDir">应用路径</button></div>
+  </div>
+  <small id="keyDirNotice" role="status" hidden></small>
+ </div>
+ <div id="settingsError" role="alert"></div>
+ <label for="deepseekKey"><b>DeepSeek API Key</b></label>
+ <a class="apiLink" href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">获取密钥 ↗</a>
+ <input id="deepseekKey" type="password" autocomplete="off" maxlength="4096">
+ <div class="keyRow"><small id="deepseekState"></small><button id="clearDeepseek" hidden>删除本地密钥</button></div>
+ <label for="deepseekModel"><b>DeepSeek 翻译模型</b></label>
+ <select id="deepseekModel"><option value="deepseek-flash">DeepSeek Flash</option><option value="deepseek-v4-pro">DeepSeek V4 Pro</option></select>
+ <details id="gptPreferences"><summary>ChatGPT 设置</summary>
+ <label for="key"><b>OpenAI API Key</b></label>
+ <a class="apiLink" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">获取密钥 ↗</a>
+ <input id="key" type="password" autocomplete="off" maxlength="4096">
+ <div class="keyRow"><small id="gptState"></small><button id="clearGpt" hidden>删除本地密钥</button></div>
+ <label for="model"><b>OpenAI 翻译模型名称</b></label><input id="model" value="gpt-4.1-mini" maxlength="120"></details>
+ <details id="googlePreferences"><summary>Google 翻译设置</summary>
+ <label for="googleKey"><b>Google Cloud API Key（可选）</b></label>
+ <input id="googleKey" type="password" autocomplete="off" maxlength="4096">
+ <div class="keyRow"><small id="googleState"></small><button id="clearGoogle" hidden>删除本地密钥</button></div>
+ <p>未设置时使用 Google 公共翻译。保存后启用按用量计费的 Google Cloud Translation。</p>
+ </details>
+ <div class="actions"><button id="cancel">关闭</button><button class="primary" id="save">保存设置</button></div>
+</dialog>
+<div id="drop" hidden>松开以导入 PDF</div><script type="module" src="app.mjs"></script>
+</body></html>
